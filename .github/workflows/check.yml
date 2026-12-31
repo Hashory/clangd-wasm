@@ -17,3 +17,19 @@ jobs:
       - uses: voidzero-dev/setup-vp@4cbb64a53e7dfdd97c7d96a8ba859a70b38ed060 # v1.23.3
       - run: vp check
       - run: vp pack
+
+  browser-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: voidzero-dev/setup-vp@4cbb64a53e7dfdd97c7d96a8ba859a70b38ed060 # v1.23.3
+      - run: vp pack
+      - name: Download clangd from the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download --pattern clangd.js --pattern clangd.wasm --dir dist
+      - name: Run the browser test
+        run: vp test

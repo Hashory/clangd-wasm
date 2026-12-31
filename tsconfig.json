@@ -1,9 +1,10 @@
 {
   "compilerOptions": {
     "target": "esnext",
-    "lib": ["esnext"],
+    "lib": ["esnext", "dom"],
     "module": "nodenext",
-    "types": [],
+    "types": ["vite-plus/client"],
+    "paths": { "clangd-wasm": ["./src/index.ts"] },
     "strict": true,
     "noUnusedLocals": true,
     "isolatedDeclarations": true,
@@ -12,5 +13,5 @@
     "verbatimModuleSyntax": true,
     "skipLibCheck": true
   },
-  "include": ["src", "vite.config.ts"]
+  "include": ["src", "test", "vite.config.ts"]
 }
