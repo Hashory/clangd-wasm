@@ -11,10 +11,6 @@ const config: UserConfig = defineConfig({
       neverBundle: ["./clangd.js"],
     },
   },
-  fmt: {
-    printWidth: 80,
-    embeddedLanguageFormatting: "off",
-  },
   lint: {
     options: {
       typeAware: true,

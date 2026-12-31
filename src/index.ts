@@ -56,5 +56,4 @@ export interface Clangd {
  * Loads clangd without starting it. Must be called in a module worker of a
  * cross-origin isolated page.
  */
-export const createClangd: (options: ClangdOptions) => Promise<Clangd> =
-  createModule;
+export const createClangd: (options: ClangdOptions) => Promise<Clangd> = createModule;
