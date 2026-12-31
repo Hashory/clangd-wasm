@@ -4,6 +4,7 @@ const config: UserConfig = defineConfig({
   pack: {
     platform: "browser",
     dts: true,
+    exports: true,
     // build.sh also writes to dist/.
     clean: false,
     deps: {
