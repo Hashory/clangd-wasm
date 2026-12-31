@@ -19,10 +19,7 @@ const files = {
     "text/javascript",
     () => readFile(new URL("smoke-test.worker.js", import.meta.url)),
   ],
-  "/clangd.js": [
-    "text/javascript",
-    () => readFile(new URL("dist/clangd.js", import.meta.url)),
-  ],
+  "/clangd.js": ["text/javascript", () => readFile(new URL("dist/clangd.js", import.meta.url))],
   "/clangd.wasm": [
     "application/wasm",
     () => readFile(new URL("dist/clangd.wasm", import.meta.url)),

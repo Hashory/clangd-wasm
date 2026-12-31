@@ -14,8 +14,7 @@ let receive = () => {};
 const clangd = await createClangd({
   thisProgram: "/usr/bin/clangd",
   locateFile: (path) => new URL(path, import.meta.url).href,
-  stdinReady: () =>
-    input.length > 0 ? undefined : new Promise((resolve) => (wake = resolve)),
+  stdinReady: () => (input.length > 0 ? undefined : new Promise((resolve) => (wake = resolve))),
   stdin: () => {
     if (input.length === 0) return null;
     if (offset < input[0].length) return input[0][offset++];
@@ -43,11 +42,7 @@ const clangd = await createClangd({
 
 function send(message) {
   const body = encoder.encode(JSON.stringify({ jsonrpc: "2.0", ...message }));
-  input.push(
-    encoder.encode(`Content-Length: ${body.length}\r\n`),
-    encoder.encode("\r\n"),
-    body,
-  );
+  input.push(encoder.encode(`Content-Length: ${body.length}\r\n`), encoder.encode("\r\n"), body);
   wake();
 }
 
@@ -78,8 +73,7 @@ function assertEqual(actual, expected, label) {
 async function check(fileName, languageId, text, completeAfter, expected) {
   const uri = `file:///home/web_user/${fileName}`;
   const published = waitFor(
-    ({ method, params }) =>
-      method === "textDocument/publishDiagnostics" && params.uri === uri,
+    ({ method, params }) => method === "textDocument/publishDiagnostics" && params.uri === uri,
   );
   send({
     method: "textDocument/didOpen",
@@ -92,9 +86,7 @@ async function check(fileName, languageId, text, completeAfter, expected) {
     `${fileName} diagnostics`,
   );
 
-  const before = text
-    .slice(0, text.indexOf(completeAfter) + completeAfter.length)
-    .split("\n");
+  const before = text.slice(0, text.indexOf(completeAfter) + completeAfter.length).split("\n");
   const { items } = await request("textDocument/completion", {
     textDocument: { uri },
     position: { line: before.length - 1, character: before.at(-1).length },
@@ -107,10 +99,7 @@ async function check(fileName, languageId, text, completeAfter, expected) {
 }
 
 async function run() {
-  clangd.FS.writeFile(
-    "/home/web_user/.clangd",
-    "CompileFlags:\n  Add: [-DFROM_CONFIG=1]\n",
-  );
+  clangd.FS.writeFile("/home/web_user/.clangd", "CompileFlags:\n  Add: [-DFROM_CONFIG=1]\n");
   const exited = clangd.callMain([]);
 
   await request("initialize", {
