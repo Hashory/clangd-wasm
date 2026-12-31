@@ -1,0 +1,31 @@
+{
+  "name": "clangd-wasm",
+  "version": "0.1.0",
+  "description": "clangd compiled to WebAssembly for the browser",
+  "homepage": "https://github.com/Hashory/clangd-wasm#readme",
+  "bugs": "https://github.com/Hashory/clangd-wasm/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Hashory/clangd-wasm.git"
+  },
+  "files": [
+    "dist/index.js",
+    "dist/index.d.ts",
+    "dist/clangd.js",
+    "dist/clangd.wasm",
+    "THIRD_PARTY_NOTICES.txt"
+  ],
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": "./dist/index.js",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build:clangd": "./build.sh"
+  },
+  "devDependencies": {
+    "vite-plus": "catalog:"
+  },
+  "packageManager": "pnpm@12.31.0"
+}
