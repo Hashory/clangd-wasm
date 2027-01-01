@@ -1,6 +1,6 @@
 {
   "name": "clangd-wasm",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "clangd compiled to WebAssembly for the browser",
   "homepage": "https://github.com/Hashory/clangd-wasm#readme",
   "bugs": "https://github.com/Hashory/clangd-wasm/issues",
