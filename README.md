@@ -92,9 +92,12 @@ To publish a release:
 2. Set `version` in `package.json` and merge the change.
 3. Push a tag that is `v` plus that version, such as `v0.1.1`. Running the
    workflow by hand with that tag name does the same.
+4. When the workflow finishes, approve the npm package with
+   `vp pm stage approve <stage-id>` or on npmjs.com. `vp pm stage list` shows
+   the ID.
 
-The workflow publishes the npm package and the GitHub release. If it fails after
-publishing only one of them, use "Re-run failed jobs" to finish.
+The workflow publishes the GitHub release, then submits the npm package for
+approval. If it fails in between, use "Re-run failed jobs" to finish.
 
 ## License
 
