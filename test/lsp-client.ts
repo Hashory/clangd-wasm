@@ -33,6 +33,9 @@ export class LspClient {
   #worker = new Worker(new URL("./clangd.worker.ts", import.meta.url), { type: "module" });
   #nextId = 0;
 
+  /** The lines that clangd has logged so far. */
+  readonly log: string[] = [];
+
   /** Rejects when the worker fails. */
   #failure = new Promise<never>((_, reject) => {
     this.#worker.addEventListener("error", ({ message }) =>
@@ -40,7 +43,10 @@ export class LspClient {
     );
     this.#worker.addEventListener("message", ({ data }: MessageEvent<WorkerOutput>) => {
       if (data.type === "error") reject(new Error(data.reason));
-      if (data.type === "log") console.log(data.line);
+      if (data.type === "log") {
+        this.log.push(data.line);
+        console.log(data.line);
+      }
     });
   });
 

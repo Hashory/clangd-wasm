@@ -16,6 +16,7 @@ sysroot="$PWD/wasi-sysroot-$WASI_SDK_VERSION+m"
 native="$PWD/native"
 wasm="$PWD/wasm"
 include="$PWD/include"
+resource_dir="/usr/lib/clang/${LLVM_VERSION%%.*}"
 
 if [[ ! -d "$emsdk" ]]; then
   git clone --depth 1 --branch "$EMSDK_VERSION" \
@@ -45,10 +46,8 @@ cmake -G Ninja -S "$llvm/llvm" -B "$native" \
 cmake --build "$native" --target \
   llvm-tblgen clang-tblgen clang-tidy-confusable-chars-gen clang-resource-headers
 
-# The builtin and WASI headers share file names and chain through #include_next,
-# so they must stay in separate directories.
 rm -rf "$include"
-cp -r "$native/lib/clang/${LLVM_VERSION%%.*}/include" "$include"
+mkdir "$include"
 cp -r "$sysroot/include" "$include/wasm32-wasip1"
 mv "$include/wasm32-wasip1/c++" "$include/c++"
 rm -r "$include"/wasm32-wasip1/wasm32-*
@@ -69,6 +68,7 @@ link_flags=(
   -sMAXIMUM_MEMORY=4GB
   -sSTACK_SIZE=256kB
   "--embed-file=$include@/usr/include"
+  "--embed-file=$native/lib/clang/${LLVM_VERSION%%.*}/include@$resource_dir/include"
 )
 
 emcmake cmake -G Ninja -S "$llvm/llvm" -B "$wasm" \
@@ -76,6 +76,7 @@ emcmake cmake -G Ninja -S "$llvm/llvm" -B "$wasm" \
   -DCMAKE_CXX_FLAGS="-pthread -Dwait4=__syscall_wait4" \
   -DCMAKE_EXE_LINKER_FLAGS="${link_flags[*]}" \
   -DDEFAULT_SYSROOT=/usr \
+  -DCLANG_RESOURCE_DIR="$resource_dir" \
   -DLLVM_TARGET_ARCH=wasm32-emscripten \
   -DLLVM_DEFAULT_TARGET_TRIPLE=wasm32-wasip1 \
   -DLLVM_TARGETS_TO_BUILD=WebAssembly \
