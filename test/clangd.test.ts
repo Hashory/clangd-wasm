@@ -16,12 +16,31 @@ int main(void) {
 }
 `;
 
+// PATH_MAX comes from the WASI limits.h, which the builtin one includes.
+const builtinHeadersSource = `#include <limits.h>
+#include <stdarg.h>
+#include <stddef.h>
+#include <stdint.h>
+size_t size = PATH_MAX;
+uint64_t number = INT_MAX;
+va_list list;
+`;
+
+const config = `CompileFlags:
+  Add: [-DFROM_CONFIG=1]
+---
+If:
+  PathMatch: custom-sysroot\\.c
+CompileFlags:
+  Add: [--sysroot=/custom]
+`;
+
 let clangd: LspClient;
 
 beforeAll(async () => {
   expectDistFiles();
   expect(crossOriginIsolated).toBe(true);
-  clangd = await LspClient.start({ ".clangd": "CompileFlags:\n  Add: [-DFROM_CONFIG=1]\n" });
+  clangd = await LspClient.start({ ".clangd": config });
 });
 
 test("reports diagnostics and completes code in C++", async () => {
@@ -34,6 +53,24 @@ test("reports diagnostics and completes code in C", async () => {
   const file = await clangd.open("main.c", "c", cSource);
   expect(file.diagnosticCodes).toEqual(["undeclared_var_use"]);
   expect(await file.completeAfter("  prin")).toContain("printf");
+});
+
+test.each([
+  ["C++", "builtin.cpp", "cpp"],
+  ["C", "builtin.c", "c"],
+])("finds the builtin headers in %s", async (_, name, languageId) => {
+  const file = await clangd.open(name, languageId, builtinHeadersSource);
+  expect(file.diagnosticMessages).toEqual([]);
+});
+
+test("finds the builtin headers with a custom sysroot", async () => {
+  const source = "#include <stddef.h>\nsize_t size;\n";
+  const file = await clangd.open("custom-sysroot.c", "c", source);
+  expect(file.diagnosticMessages).toEqual([]);
+});
+
+test("finds its resource directory", () => {
+  expect(clangd.log.join("\n")).not.toContain("Failed to auto-detect resource directory");
 });
 
 test("answers two messages queued before clangd reads", async () => {

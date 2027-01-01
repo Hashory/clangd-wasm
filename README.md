@@ -68,7 +68,9 @@ clangd.callMain([]);
   clangd exits. Do not await it before sending messages.
 - **Log:** clangd passes each line of its log to `printErr`, which defaults to
   `console.error`.
-- **Headers:** they are in `/usr/include`, and clangd finds them without any
+- **Headers:** the standard library headers are in `/usr/include`, and clang's
+  builtin headers, such as `stddef.h`, are in
+  `/usr/lib/clang/<LLVM major>/include`. clangd finds both without any
   `-isystem` or `--target` flags. The default target is `wasm32-wasip1`.
 - **Memory:** clangd starts with 2 GB and can grow to 4 GB.
 - **Vite:** set `worker.format` to `"es"` in the Vite config. The default format
