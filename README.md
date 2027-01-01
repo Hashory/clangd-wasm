@@ -27,7 +27,7 @@ gh attestation verify clangd.wasm --repo Hashory/clangd-wasm
 ## Usage
 
 `createClangd` creates a clangd instance. It speaks the Language Server Protocol
-over `stdin` and `stdout`, one byte at a time.
+over `stdin` and `stdout`, in `Uint8Array` chunks.
 
 ```js
 import { createClangd } from "clangd-wasm";
@@ -35,8 +35,8 @@ import { createClangd } from "clangd-wasm";
 const clangd = await createClangd({
   thisProgram: "/usr/bin/clangd",
   stdinReady, // () => Promise<void> | undefined
-  stdin, // () => number | null
-  stdout, // (byte: number) => void
+  stdin, // () => Uint8Array | null
+  stdout, // (chunk: Uint8Array) => void
   printErr, // (line: string) => void, optional
 });
 
@@ -46,10 +46,12 @@ clangd.callMain([]);
 
 [test/clangd.worker.ts](test/clangd.worker.ts) is a complete example.
 
-- **Input:** clangd calls `stdinReady` before every read and waits for the
-  promise it returns. `stdin` then returns bytes until it returns `null`. End
-  each header line, the blank line and the message body with its own `null`;
-  sending them as one chunk makes clangd wait for input it already has.
+- **Input:** when clangd needs input, it calls `stdinReady` and waits for the
+  promise it returns. `stdin` then returns one complete LSP message, header and
+  body, as one chunk. Do not split a message across chunks or put several
+  messages in one chunk. If `stdin` returns `null` at this point, clangd exits.
+- **Output:** `stdout` receives chunks that may be kept. Their boundaries do not
+  have to match those of LSP messages.
 - **`callMain`:** it returns a promise that resolves to the exit status when
   clangd exits. Do not await it before sending messages.
 - **Log:** clangd passes each line of its log to `printErr`, which defaults to

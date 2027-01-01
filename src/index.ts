@@ -1,4 +1,5 @@
 import createModule from "./clangd.js";
+import { createStdinReader, replaceStdio } from "./stdio.js";
 
 /** Options for {@link createClangd}. */
 export interface ClangdOptions {
@@ -12,21 +13,31 @@ export interface ClangdOptions {
   locateFile?: (path: string, scriptDirectory: string) => string;
 
   /**
-   * Called before every read from `stdin`. clangd waits for the returned
-   * promise, or reads at once when it returns `undefined`.
+   * Called when clangd needs input and has read all of the previous chunk.
+   * clangd waits for the returned promise, or calls `stdin` at once when it
+   * returns `undefined`.
    */
   stdinReady: () => Promise<void> | undefined;
 
   /**
-   * Returns the next input byte, or `null` at the end of a chunk.
+   * Returns the next chunk, or `null` when no input is available.
    *
-   * End each header line, the blank line and the message body with its own
-   * `null`. Otherwise clangd waits for input it already has.
+   * Each chunk must be one complete LSP message: the header, the blank line and
+   * the body. Do not split a message across chunks or put several messages in
+   * one chunk; clangd may then wait for input it already has, or misread the
+   * message. To send several messages, return them from separate calls.
+   *
+   * clangd reads the chunk after this function returns, so do not modify or
+   * transfer it. `null` after `stdinReady` means the end of the input, and
+   * clangd exits.
    */
-  stdin: () => number | null;
+  stdin: () => Uint8Array | null;
 
-  /** Receives each output byte. */
-  stdout: (byte: number) => void;
+  /**
+   * Receives the next chunk of output. The chunk is a copy that the caller may
+   * keep. Its boundaries do not have to match those of LSP messages.
+   */
+  stdout: (chunk: Uint8Array) => void;
 
   /** Receives each line of clangd's log. Defaults to `console.error`. */
   printErr?: (line: string) => void;
@@ -56,4 +67,14 @@ export interface Clangd {
  * Loads clangd without starting it. Must be called in a module worker of a
  * cross-origin isolated page.
  */
-export const createClangd: (options: ClangdOptions) => Promise<Clangd> = createModule;
+export async function createClangd({
+  stdinReady,
+  stdin,
+  stdout,
+  ...options
+}: ClangdOptions): Promise<Clangd> {
+  const reader = createStdinReader({ stdinReady, stdin });
+  const clangd = await createModule({ ...options, stdinReady: reader.ready });
+  replaceStdio(clangd.FS, reader.read, stdout);
+  return clangd;
+}
