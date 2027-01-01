@@ -93,16 +93,6 @@ jobs:
           subject-path: |
             dist/clangd.js
             dist/clangd.wasm
-      - name: Publish to npm
-        run: |
-          tarball="clangd-wasm-${TAG#v}.tgz"
-          published="$(vp pm view "clangd-wasm@${TAG#v}" dist.integrity || true)"
-          if [[ -z "$published" ]]; then
-            vp pm publish "$tarball" --provenance
-          else
-            # A full rerun rebuilds clangd, which must not replace what npm already has.
-            [[ "$published" == "sha512-$(openssl dgst -sha512 -binary "$tarball" | base64 -w0)" ]]
-          fi
       - name: Publish the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -115,4 +105,9 @@ jobs:
               --title "$TAG" \
               --notes "clangd $LLVM_VERSION built with Emscripten $EMSDK_VERSION and WASI SDK $WASI_SDK_VERSION." \
               dist/clangd.js dist/clangd.wasm dist/SHA256SUMS THIRD_PARTY_NOTICES.txt
+          else
+            # A full rerun rebuilds clangd, which must match what was already released.
+            gh release download "$TAG" --pattern SHA256SUMS --output - | diff - dist/SHA256SUMS
           fi
+      - name: Submit to npm for approval
+        run: vp pm stage publish "clangd-wasm-${TAG#v}.tgz" --provenance
