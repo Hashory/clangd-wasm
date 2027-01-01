@@ -26,26 +26,25 @@ gh attestation verify clangd.wasm --repo Hashory/clangd-wasm
 
 ## Usage
 
-`clangd.js` is an ES module whose default export creates a clangd instance. It
-speaks the Language Server Protocol over `stdin` and `stdout`, one byte at a
-time.
+`createClangd` creates a clangd instance. It speaks the Language Server Protocol
+over `stdin` and `stdout`, one byte at a time.
 
 ```js
-import createClangd from "./clangd.js";
+import { createClangd } from "clangd-wasm";
 
 const clangd = await createClangd({
   thisProgram: "/usr/bin/clangd",
-  locateFile: (path) => new URL(path, import.meta.url).href,
   stdinReady, // () => Promise<void> | undefined
   stdin, // () => number | null
   stdout, // (byte: number) => void
+  printErr, // (line: string) => void, optional
 });
 
 clangd.FS.writeFile("/home/web_user/.clangd", "CompileFlags:\n  Add: [-Wall]\n");
 clangd.callMain([]);
 ```
 
-[smoke-test.worker.js](smoke-test.worker.js) is a complete example.
+[test/clangd.worker.ts](test/clangd.worker.ts) is a complete example.
 
 - **Input:** clangd calls `stdinReady` before every read and waits for the
   promise it returns. `stdin` then returns bytes until it returns `null`. End
@@ -53,6 +52,8 @@ clangd.callMain([]);
   sending them as one chunk makes clangd wait for input it already has.
 - **`callMain`:** it returns a promise that resolves to the exit status when
   clangd exits. Do not await it before sending messages.
+- **Log:** clangd passes each line of its log to `printErr`, which defaults to
+  `console.error`.
 - **Headers:** they are in `/usr/include`, and clangd finds them without any
   `-isystem` or `--target` flags. The default target is `wasm32-wasip1`.
 - **Memory:** clangd starts with 2 GB and can grow to 4 GB.
@@ -61,10 +62,14 @@ clangd.callMain([]);
 
 ```sh
 ./build.sh
-node smoke-test.mjs [path to Chromium]
+vp install
+vp pack
+vp test
 ```
 
 The build needs Linux, git, curl, Python 3, CMake, Ninja and a C++ compiler.
+`vp` is [Vite+](https://viteplus.dev/); `vp test` runs the browser test in
+Chromium.
 
 To publish a release, update `versions.env` and `THIRD_PARTY_NOTICES.txt`, then
 push a tag named after the LLVM version, such as `v23.1.8`, or `v23.1.8-2` for a
