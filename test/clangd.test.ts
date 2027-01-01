@@ -36,6 +36,23 @@ test("reports diagnostics and completes code in C", async () => {
   expect(await file.completeAfter("  prin")).toContain("printf");
 });
 
+test("answers two messages queued before clangd reads", async () => {
+  const symbols = { method: "workspace/symbol", params: { query: "no_such_symbol" } };
+  expect(await clangd.requestAll([symbols, symbols])).toEqual([[], []]);
+});
+
+test("passes a message larger than 1 MiB with non-ASCII text", async () => {
+  const text = "日本語 é 😀 ".repeat(100_000).trim();
+  expect(new TextEncoder().encode(text).length).toBeGreaterThan(1024 * 1024);
+  const file = await clangd.open("large.c", "c", `#error ${text}\n`);
+  // Compared as a boolean, because a diff of this text would be too large.
+  expect(file.diagnosticMessages[0] === text).toBe(true);
+});
+
+test("does not change chunks after passing them to stdout", async () => {
+  expect(await clangd.isOutputUnchanged()).toBe(true);
+});
+
 // Keep this test last, because it stops the clangd that the other tests share.
 test("exits with status 0", async () => {
   expect(await clangd.shutdown()).toBe(0);
