@@ -71,6 +71,8 @@ clangd.callMain([]);
 - **Headers:** they are in `/usr/include`, and clangd finds them without any
   `-isystem` or `--target` flags. The default target is `wasm32-wasip1`.
 - **Memory:** clangd starts with 2 GB and can grow to 4 GB.
+- **Vite:** set `worker.format` to `"es"` in the Vite config. The default format
+  does not support the top-level `await` used above, so production builds fail.
 
 ## Build
 
