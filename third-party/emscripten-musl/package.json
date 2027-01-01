@@ -1,0 +1,7 @@
+{
+  "name": "@hashory/clangd-wasm-emscripten-musl",
+  "version": "1.2.6",
+  "description": "License placeholder for musl, bundled in Emscripten. Contains no code.",
+  "homepage": "https://musl.libc.org",
+  "license": "MIT"
+}

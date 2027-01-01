@@ -1,0 +1,7 @@
+{
+  "name": "@hashory/clangd-wasm-emscripten-llvm-libc",
+  "version": "22.1.8",
+  "description": "License placeholder for LLVM libc, bundled in Emscripten. Contains no code.",
+  "homepage": "https://libc.llvm.org",
+  "license": "Apache-2.0 WITH LLVM-exception"
+}

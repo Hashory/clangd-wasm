@@ -1,0 +1,7 @@
+{
+  "name": "@hashory/clangd-wasm-llvm-xxhash",
+  "version": "0.8.3",
+  "description": "License placeholder for xxHash, bundled in LLVM. Contains no code.",
+  "homepage": "https://github.com/Cyan4973/xxHash",
+  "license": "BSD-2-Clause"
+}

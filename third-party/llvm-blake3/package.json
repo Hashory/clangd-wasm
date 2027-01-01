@@ -1,0 +1,7 @@
+{
+  "name": "@hashory/clangd-wasm-llvm-blake3",
+  "version": "1.8.2",
+  "description": "License placeholder for BLAKE3, bundled in LLVM. Contains no code.",
+  "homepage": "https://github.com/BLAKE3-team/BLAKE3",
+  "license": "CC0-1.0 OR Apache-2.0"
+}

@@ -1,0 +1,7 @@
+{
+  "name": "@hashory/clangd-wasm-llvm-regex",
+  "version": "23.1.8",
+  "description": "License placeholder for the OpenBSD regex library, bundled in LLVM. Contains no code.",
+  "homepage": "https://github.com/llvm/llvm-project/blob/main/llvm/lib/Support/COPYRIGHT.regex",
+  "license": "Spencer-94 AND BSD-3-Clause AND ISC"
+}

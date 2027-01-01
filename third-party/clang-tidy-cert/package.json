@@ -1,0 +1,7 @@
+{
+  "name": "@hashory/clangd-wasm-clang-tidy-cert",
+  "version": "23.1.8",
+  "description": "License placeholder for the clang-tidy CERT checks. Contains no code.",
+  "homepage": "https://clang.llvm.org/extra/clang-tidy/",
+  "license": "SEE LICENSE IN LICENSE.TXT"
+}

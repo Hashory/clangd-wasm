@@ -1,0 +1,7 @@
+{
+  "name": "@hashory/clangd-wasm-wasi-sdk",
+  "version": "35.0.0",
+  "description": "License placeholder for WASI SDK. Contains no code.",
+  "homepage": "https://github.com/WebAssembly/wasi-sdk",
+  "license": "Apache-2.0 WITH LLVM-exception AND Unicode-DFS-2016"
+}

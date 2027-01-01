@@ -1,0 +1,7 @@
+{
+  "name": "@hashory/clangd-wasm-wasi-libc-musl",
+  "version": "1.2.6",
+  "description": "License placeholder for musl, bundled in wasi-libc. Contains no code.",
+  "homepage": "https://musl.libc.org",
+  "license": "MIT"
+}

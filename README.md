@@ -71,9 +71,9 @@ The build needs Linux, git, curl, Python 3, CMake, Ninja and a C++ compiler.
 `vp` is [Vite+](https://viteplus.dev/); `vp test` runs the browser test in
 Chromium.
 
-To publish a release, update `versions.env` and `THIRD_PARTY_NOTICES.txt`, then
-push a tag named after the LLVM version, such as `v23.1.8`, or `v23.1.8-2` for a
-rebuild. Running the workflow by hand with a tag name does the same.
+To publish a release, update `versions.env` and the packages in `third-party/`,
+then push a tag named after the LLVM version, such as `v23.1.8`, or `v23.1.8-2`
+for a rebuild. Running the workflow by hand with a tag name does the same.
 
 ## License
 
@@ -81,4 +81,5 @@ The files in this repository are under the [MIT License](LICENSE). The build
 script and the stdin patch are based on
 [clangd-in-browser](https://github.com/guyutongxue/clangd-in-browser) by
 Guyutongxue. The released files also contain code from LLVM, Emscripten and WASI
-SDK; see [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt).
+SDK. Their licenses are in [third-party](third-party) and in the
+`THIRD_PARTY_NOTICES.txt` of each release.
