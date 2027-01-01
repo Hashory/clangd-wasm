@@ -1,0 +1,7 @@
+{
+  "name": "@hashory/clangd-wasm-llvm",
+  "version": "23.1.8",
+  "description": "License placeholder for LLVM. Contains no code.",
+  "homepage": "https://llvm.org",
+  "license": "Apache-2.0 WITH LLVM-exception AND MIT AND Unicode-DFS-2015 AND Unicode-DFS-2016 AND Unicode-3.0"
+}

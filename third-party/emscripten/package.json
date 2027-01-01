@@ -1,0 +1,7 @@
+{
+  "name": "@hashory/clangd-wasm-emscripten",
+  "version": "7.0.5",
+  "description": "License placeholder for Emscripten. Contains no code.",
+  "homepage": "https://emscripten.org",
+  "license": "(MIT OR NCSA) AND MIT"
+}

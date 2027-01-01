@@ -52,6 +52,12 @@ jobs:
       - run: vp pack
       - name: Run the browser test
         run: vp test
+      - run: vp run generate:notices
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: notices
+          path: THIRD_PARTY_NOTICES.txt
+          if-no-files-found: error
 
   release:
     needs: test
@@ -69,6 +75,9 @@ jobs:
         with:
           name: dist
           path: dist
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: notices
       - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-path: |

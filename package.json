@@ -4,6 +4,7 @@
   "description": "clangd compiled to WebAssembly for the browser",
   "homepage": "https://github.com/Hashory/clangd-wasm#readme",
   "bugs": "https://github.com/Hashory/clangd-wasm/issues",
+  "license": "MIT AND Apache-2.0 WITH LLVM-exception AND Unicode-DFS-2015 AND Unicode-DFS-2016 AND Unicode-3.0 AND (CC0-1.0 OR Apache-2.0) AND BSD-2-Clause AND BSD-3-Clause AND Spencer-94 AND ISC AND LicenseRef-clang-tidy-CERT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Hashory/clangd-wasm.git"
@@ -23,12 +24,53 @@
   },
   "scripts": {
     "build:clangd": "./build.sh",
+    "generate:notices": "node scripts/generate-notices.ts",
+    "prepack": "vp run generate:notices",
     "prepare": "playwright install --only-shell chromium"
   },
+  "dependencies": {
+    "@hashory/clangd-wasm-clang-tidy-cert": "workspace:*",
+    "@hashory/clangd-wasm-emscripten": "workspace:*",
+    "@hashory/clangd-wasm-emscripten-compiler-rt": "workspace:*",
+    "@hashory/clangd-wasm-emscripten-libcxx": "workspace:*",
+    "@hashory/clangd-wasm-emscripten-libcxxabi": "workspace:*",
+    "@hashory/clangd-wasm-emscripten-libunwind": "workspace:*",
+    "@hashory/clangd-wasm-emscripten-llvm-libc": "workspace:*",
+    "@hashory/clangd-wasm-emscripten-musl": "workspace:*",
+    "@hashory/clangd-wasm-llvm": "workspace:*",
+    "@hashory/clangd-wasm-llvm-blake3": "workspace:*",
+    "@hashory/clangd-wasm-llvm-regex": "workspace:*",
+    "@hashory/clangd-wasm-llvm-xxhash": "workspace:*",
+    "@hashory/clangd-wasm-wasi-libc": "workspace:*",
+    "@hashory/clangd-wasm-wasi-libc-cloudlibc": "workspace:*",
+    "@hashory/clangd-wasm-wasi-libc-musl": "workspace:*",
+    "@hashory/clangd-wasm-wasi-libc-musl-fts": "workspace:*",
+    "@hashory/clangd-wasm-wasi-sdk": "workspace:*"
+  },
   "devDependencies": {
+    "@types/node": "catalog:",
     "@vitest/browser-playwright": "catalog:",
     "playwright": "catalog:",
     "vite-plus": "catalog:"
   },
+  "bundleDependencies": [
+    "@hashory/clangd-wasm-clang-tidy-cert",
+    "@hashory/clangd-wasm-emscripten",
+    "@hashory/clangd-wasm-emscripten-compiler-rt",
+    "@hashory/clangd-wasm-emscripten-libcxx",
+    "@hashory/clangd-wasm-emscripten-libcxxabi",
+    "@hashory/clangd-wasm-emscripten-libunwind",
+    "@hashory/clangd-wasm-emscripten-llvm-libc",
+    "@hashory/clangd-wasm-emscripten-musl",
+    "@hashory/clangd-wasm-llvm",
+    "@hashory/clangd-wasm-llvm-blake3",
+    "@hashory/clangd-wasm-llvm-regex",
+    "@hashory/clangd-wasm-llvm-xxhash",
+    "@hashory/clangd-wasm-wasi-libc",
+    "@hashory/clangd-wasm-wasi-libc-cloudlibc",
+    "@hashory/clangd-wasm-wasi-libc-musl",
+    "@hashory/clangd-wasm-wasi-libc-musl-fts",
+    "@hashory/clangd-wasm-wasi-sdk"
+  ],
   "packageManager": "pnpm@12.31.0"
 }

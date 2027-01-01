@@ -3,7 +3,7 @@
     "target": "esnext",
     "lib": ["esnext", "dom"],
     "module": "nodenext",
-    "types": ["vite-plus/client"],
+    "types": ["node", "vite-plus/client"],
     "paths": { "clangd-wasm": ["./src/index.ts"] },
     "strict": true,
     "noUnusedLocals": true,
@@ -13,5 +13,5 @@
     "verbatimModuleSyntax": true,
     "skipLibCheck": true
   },
-  "include": ["src", "test", "vite.config.ts"]
+  "include": ["scripts", "src", "test", "vite.config.ts"]
 }

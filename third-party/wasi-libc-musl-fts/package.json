@@ -1,0 +1,7 @@
+{
+  "name": "@hashory/clangd-wasm-wasi-libc-musl-fts",
+  "version": "1.2.7",
+  "description": "License placeholder for musl-fts, bundled in wasi-libc. Contains no code.",
+  "homepage": "https://github.com/void-linux/musl-fts",
+  "license": "BSD-3-Clause"
+}

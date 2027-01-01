@@ -1,0 +1,7 @@
+{
+  "name": "@hashory/clangd-wasm-wasi-libc-cloudlibc",
+  "version": "0.103.0",
+  "description": "License placeholder for cloudlibc, bundled in wasi-libc. Contains no code.",
+  "homepage": "https://github.com/NuxiNL/cloudlibc",
+  "license": "BSD-2-Clause"
+}
