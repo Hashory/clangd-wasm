@@ -5,6 +5,18 @@ with the C and C++ standard library headers built in. Every release is built by
 [GitHub Actions](.github/workflows/build.yml) from the versions pinned in
 [versions.env](versions.env).
 
+## Install
+
+```sh
+npm install clangd-wasm
+```
+
+From the first stable release, the version shows the LLVM version:
+`<LLVM major>.<LLVM minor>.<LLVM patch × 100 + revision>`. For example,
+`23.1.801` is the second release with LLVM 23.1.8. Versions `0.1.x` come before
+the first stable release; their LLVM version is in the
+[release notes](https://github.com/Hashory/clangd-wasm/releases).
+
 ## Download
 
 Each [release](https://github.com/Hashory/clangd-wasm/releases) contains
@@ -73,9 +85,16 @@ The build needs Linux, git, curl, Python 3, CMake, Ninja and a C++ compiler.
 `vp` is [Vite+](https://viteplus.dev/); `vp test` runs the browser test in
 Chromium.
 
-To publish a release, update `versions.env` and the packages in `third-party/`,
-then push a tag named after the LLVM version, such as `v23.1.8`, or `v23.1.8-2`
-for a rebuild. Running the workflow by hand with a tag name does the same.
+To publish a release:
+
+1. For a new LLVM version, update `versions.env` and the packages in
+   `third-party/`.
+2. Set `version` in `package.json` and merge the change.
+3. Push a tag that is `v` plus that version, such as `v0.1.1`. Running the
+   workflow by hand with that tag name does the same.
+
+The workflow publishes the npm package and the GitHub release. If it fails after
+publishing only one of them, use "Re-run failed jobs" to finish.
 
 ## License
 
