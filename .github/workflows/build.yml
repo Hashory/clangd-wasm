@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Release tag to create, such as v23.1.8 or v23.1.8-2
+        description: Release tag to create, which is v plus the version in package.json
         required: true
 
 permissions:
@@ -23,10 +23,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Check that the tag matches the LLVM version
+      - name: Check that the tag matches package.json
+        run: '[[ "$TAG" == "v$(jq -r .version package.json)" ]]'
+      - name: Check that a stable version matches the LLVM version
         run: |
           source versions.env
-          [[ "$TAG" == "v$LLVM_VERSION" || "$TAG" == "v$LLVM_VERSION-"* ]]
+          llvm_minor="${LLVM_VERSION%.*}"
+          llvm_patch="${LLVM_VERSION##*.}"
+          [[ "$TAG" =~ ^v0\.1\.[0-9]+$ ]] ||
+            [[ "$TAG" =~ ^v${llvm_minor//./\\.}\.([0-9]+)$ && $((BASH_REMATCH[1] / 100)) == "$llvm_patch" ]]
       - name: Free disk space
         run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
       - run: ./build.sh
@@ -52,11 +57,13 @@ jobs:
       - run: vp pack
       - name: Run the browser test
         run: vp test
-      - run: vp run generate:notices
+      - run: vp pm pack
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: notices
-          path: THIRD_PARTY_NOTICES.txt
+          name: package
+          path: |
+            clangd-wasm-*.tgz
+            THIRD_PARTY_NOTICES.txt
           if-no-files-found: error
 
   release:
@@ -77,19 +84,35 @@ jobs:
           path: dist
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: notices
+          name: package
+      - uses: voidzero-dev/setup-vp@4cbb64a53e7dfdd97c7d96a8ba859a70b38ed060 # v1.23.3
+        with:
+          run-install: false
       - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-path: |
             dist/clangd.js
             dist/clangd.wasm
-      - name: Publish the release
+      - name: Publish to npm
+        run: |
+          tarball="clangd-wasm-${TAG#v}.tgz"
+          published="$(vp pm view "clangd-wasm@${TAG#v}" dist.integrity || true)"
+          if [[ -z "$published" ]]; then
+            vp pm publish "$tarball" --provenance
+          else
+            # A full rerun rebuilds clangd, which must not replace what npm already has.
+            [[ "$published" == "sha512-$(openssl dgst -sha512 -binary "$tarball" | base64 -w0)" ]]
+          fi
+      - name: Publish the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           source versions.env
-          gh release create "$TAG" \
-            --target "$GITHUB_SHA" \
-            --title "$TAG" \
-            --notes "clangd $LLVM_VERSION built with Emscripten $EMSDK_VERSION and WASI SDK $WASI_SDK_VERSION." \
-            dist/clangd.js dist/clangd.wasm dist/SHA256SUMS THIRD_PARTY_NOTICES.txt
+          if [[ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" != false ]]; then
+            gh release create "$TAG" \
+              --target "$GITHUB_SHA" \
+              --latest \
+              --title "$TAG" \
+              --notes "clangd $LLVM_VERSION built with Emscripten $EMSDK_VERSION and WASI SDK $WASI_SDK_VERSION." \
+              dist/clangd.js dist/clangd.wasm dist/SHA256SUMS THIRD_PARTY_NOTICES.txt
+          fi

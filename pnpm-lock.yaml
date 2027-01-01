@@ -202,7 +202,7 @@ overrides:
 importers:
 
   .:
-    dependencies:
+    devDependencies:
       '@hashory/clangd-wasm-clang-tidy-cert':
         specifier: workspace:*
         version: link:third-party/clang-tidy-cert
@@ -254,7 +254,6 @@ importers:
       '@hashory/clangd-wasm-wasi-sdk':
         specifier: workspace:*
         version: link:third-party/wasi-sdk
-    devDependencies:
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12

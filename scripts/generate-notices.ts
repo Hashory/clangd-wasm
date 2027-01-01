@@ -30,8 +30,8 @@ const sections = readdirSync(new URL("third-party/", root))
     const component = JSON.parse(read(`${path}package.json`)) as LicensePackage;
     const { name, version, homepage, license } = component;
 
-    if (!(name in rootPackage.dependencies) || !rootPackage.bundleDependencies.includes(name)) {
-      throw new Error(`${name} must be in dependencies and bundleDependencies`);
+    if (!(name in rootPackage.devDependencies) || !rootPackage.bundleDependencies.includes(name)) {
+      throw new Error(`${name} must be in devDependencies and bundleDependencies`);
     }
     const pinnedVersion = pinnedVersions[directory] ?? version;
     if (version !== pinnedVersion) {

@@ -28,7 +28,7 @@
     "prepack": "vp run generate:notices",
     "prepare": "playwright install --only-shell chromium"
   },
-  "dependencies": {
+  "devDependencies": {
     "@hashory/clangd-wasm-clang-tidy-cert": "workspace:*",
     "@hashory/clangd-wasm-emscripten": "workspace:*",
     "@hashory/clangd-wasm-emscripten-compiler-rt": "workspace:*",
@@ -45,9 +45,7 @@
     "@hashory/clangd-wasm-wasi-libc-cloudlibc": "workspace:*",
     "@hashory/clangd-wasm-wasi-libc-musl": "workspace:*",
     "@hashory/clangd-wasm-wasi-libc-musl-fts": "workspace:*",
-    "@hashory/clangd-wasm-wasi-sdk": "workspace:*"
-  },
-  "devDependencies": {
+    "@hashory/clangd-wasm-wasi-sdk": "workspace:*",
     "@types/node": "catalog:",
     "@vitest/browser-playwright": "catalog:",
     "playwright": "catalog:",
